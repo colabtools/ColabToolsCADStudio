@@ -200,13 +200,6 @@ pub fn view_window(sizing: crate::ui::modal::ModalSizing) -> Element<'static, Me
                     .size(11)
                     .style(muted_style),
                 text(version.clone()).size(13),
-                // GPL-3.0 §5(a): say this is a modified version of upstream.
-                text(
-                    "Based on Open CAD Studio (github.com/HakanSeven12/OpenCADStudio), \
-                     modified by ColabTools. Licensed under GPL-3.0."
-                )
-                .size(11)
-                .style(muted_style),
             ]
             .spacing(5),
         ]
@@ -214,6 +207,30 @@ pub fn view_window(sizing: crate::ui::modal::ModalSizing) -> Element<'static, Me
         .align_y(iced::Center),
     )
     .padding([14, 16])
+    .width(content_width)
+    .style(surface_style);
+
+    // GPL-3.0 §5(d): copyright, no warranty, the licence and the source.
+    let mut legal_links = row![].spacing(4);
+    for (label, msg) in crate::ui::legal::links() {
+        legal_links = legal_links.push(
+            iced::widget::button(text(label).size(11))
+                .on_press(msg)
+                .padding([2, 6])
+                .style(iced::widget::button::text),
+        );
+    }
+    let legal = container(
+        column![
+            text(crate::ui::legal::COPYRIGHT).size(11),
+            text(crate::ui::legal::LICENSE_NOTICE)
+                .size(11)
+                .style(muted_style),
+            legal_links.wrap(),
+        ]
+        .spacing(6),
+    )
+    .padding([10, 16])
     .width(content_width)
     .style(surface_style);
 
@@ -251,6 +268,7 @@ pub fn view_window(sizing: crate::ui::modal::ModalSizing) -> Element<'static, Me
     container(
         column![
             hero,
+            legal,
             metadata,
             build_info,
             system,

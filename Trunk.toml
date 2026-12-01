@@ -25,3 +25,10 @@ command_arguments = ["scripts/build-web-worker.sh"]
 # (rayon) need. GitHub Pages cannot set these; a self-hosted server (e.g. the
 # Open-AEC host) can. Without them the app still runs single-threaded.
 headers = { "Cross-Origin-Opener-Policy" = "same-origin", "Cross-Origin-Embedder-Policy" = "require-corp" }
+
+# The licence and notices next to index.html (LICENSE.txt, NOTICE.txt,
+# third-party-licenses.txt), linked from About and Options.
+[[hooks]]
+stage = "post_build"
+command = "sh"
+command_arguments = ["scripts/copy-web-notices.sh"]

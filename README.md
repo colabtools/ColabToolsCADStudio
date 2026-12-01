@@ -32,9 +32,8 @@
 > **ColabTools CAD Studio** is ColabTools' build of [Open CAD Studio](https://github.com/HakanSeven12/OpenCADStudio)
 > by Hakan Seven and contributors, modified by ColabTools and distributed under the
 > [GNU GPL v3.0](LICENSE). It is the CAD view in the ColabTools construction portal.
-> ColabTools changes: product name and logo, no donation/sponsor/community links on the
-> start screen, a view-only embed mode for the portal, and engine fixes listed in the
-> pull requests of this repository. The original copyright notices, `LICENSE` and
+> ColabTools changes, with dates, are listed in [NOTICE.md](NOTICE.md); the scripts that
+> build the portal's web build are in [packaging/web/](packaging/web/). The original copyright notices, `LICENSE` and
 > [`THIRD_PARTY.md`](THIRD_PARTY.md) are unchanged. The rest of this README is upstream's.
 
 <p align="center">
@@ -279,3 +278,7 @@ If Open CAD Studio helps your work, support continued development through [GitHu
 ## License
 
 Open CAD Studio is distributed under the [GNU General Public License v3.0](LICENSE).
+ColabTools CAD Studio, the modified version in this repository, is distributed
+under the same licence; its copyright, modification and source notices are in
+[NOTICE.md](NOTICE.md), and third-party licences in [THIRD_PARTY.md](THIRD_PARTY.md)
+and [web/third-party-licenses.txt](web/third-party-licenses.txt).

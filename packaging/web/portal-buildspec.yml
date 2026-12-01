@@ -1,0 +1,39 @@
+# The web CAD view's build (CodeBuild project cad-web-build, CT; fast-views
+# plan §2b). Builds our Open CAD Studio fork at cad-web/web.ref (or the
+# CAD_WEB_REF given at start) with cad-web/build.sh and publishes it to the
+# portal's bucket under /cad-studio/<ref12>-en-o<opt>/app/ with cad-web/publish.sh
+# (CAD_WEB_OPT 3 by default; z is smaller but reads drawings slower).
+# A published version is never overwritten. The portal then points at it in
+# one PR (src/lib/drawing-sheets.contract.ts, CAD_STUDIO_BASE).
+#
+#   aws codebuild start-build --project-name cad-web-build [--environment-variables-override name=CAD_WEB_REF,value=<sha> name=CAD_WEB_OPT,value=3]
+version: 0.2
+
+env:
+  variables:
+    AWS_DEFAULT_REGION: ap-south-1
+    PORTAL_BUCKET: colabtools-construction-portal-prod
+    TRUNK_VERSION: 0.22.2
+    WASM_BINDGEN_VERSION: 0.2.108
+
+phases:
+  install:
+    commands:
+      - curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --target wasm32-unknown-unknown
+      - export PATH="$HOME/.cargo/bin:$PATH"
+      - cargo install --locked trunk --version "$TRUNK_VERSION"
+      - cargo install --locked wasm-bindgen-cli --version "$WASM_BINDGEN_VERSION"
+      - apt-get update -qq && apt-get install -y -qq brotli rsync >/dev/null
+  pre_build:
+    commands:
+      - export PATH="$HOME/.cargo/bin:$PATH"
+      - REF=${CAD_WEB_REF:-$(tr -d '[:space:]' < services/drawing-worker/cad-web/web.ref)}
+      - VERSION="$(echo "$REF" | cut -c1-12)-en-o${CAD_WEB_OPT:-3}"
+      - git clone -q https://github.com/colabtools/ColabToolsCADStudio.git /tmp/ocs && git -C /tmp/ocs checkout -q "$REF"
+      - echo "fork $REF → /cad-studio/$VERSION/app/"
+  build:
+    commands:
+      - export PATH="$HOME/.cargo/bin:$PATH"
+      - export OCS_SOURCE_REV="$REF"   # the About box and NOTICE.txt link to this commit's source
+      - bash services/drawing-worker/cad-web/build.sh /tmp/ocs /tmp/cad-web "/cad-studio/$VERSION/app/"
+      - bash services/drawing-worker/cad-web/publish.sh /tmp/cad-web "$PORTAL_BUCKET" "$VERSION"

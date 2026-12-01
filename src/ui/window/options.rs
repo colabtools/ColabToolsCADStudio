@@ -464,15 +464,24 @@ pub fn view_window<'a>(
         Space::new().height(22),
         text("About").size(15),
         Space::new().height(10),
+        // GPL-3.0 §5(d): copyright, no warranty, the licence and the source.
+        text(crate::ui::legal::COPYRIGHT).size(12).width(sizing.width),
+        Space::new().height(6),
+        text(crate::ui::legal::LICENSE_NOTICE).size(11).width(sizing.width),
+        Space::new().height(8),
         row![
-            // GPL-3.0 §5(a): say this is a modified version of upstream.
-            text(
-                "ColabTools CAD Studio is based on Open CAD Studio \
-                 (github.com/HakanSeven12/OpenCADStudio), modified by ColabTools. \
-                 Licensed under GPL-3.0."
-            )
-            .size(12)
-            .width(Fill),
+            iced::widget::Row::with_children(crate::ui::legal::links().into_iter().map(
+                |(label, msg)| {
+                    button(text(label).size(11))
+                        .on_press(msg)
+                        .padding([2, 6])
+                        .style(button::text)
+                        .into()
+                }
+            ))
+            .spacing(4)
+            .wrap(),
+            Space::new().width(Fill),
             button(text("About…").size(11))
                 .on_press(Message::RibbonToolClick {
                     tool_id: "ABOUT".to_string(),
