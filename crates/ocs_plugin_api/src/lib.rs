@@ -1,4 +1,4 @@
-//! # Open CAD Studio plugin API
+//! # ColabTools CAD Studio plugin API
 //!
 //! The stable, semver-versioned contract an add-on package targets instead of
 //! the `OpenCADStudio` binary internals. It is intentionally **dependency

@@ -4878,9 +4878,31 @@ fn start_page_content<'a>(
     active: super::StartSection,
     templates: Option<&'a [std::path::PathBuf]>,
 ) -> Element<'a, Message> {
-    let headline = text("Open CAD Studio")
-        .size(crate::ui::style::start_metrics::HEADLINE)
-        .style(start_primary_style);
+    // ColabTools wordmark (dark ink on transparent) on a light card, so it
+    // reads in dark and light themes alike, then the product name.
+    let headline = column![
+        container(
+            iced::widget::image(iced::widget::image::Handle::from_bytes(
+                include_bytes!("../../../assets/colabtools-logo.png").as_slice(),
+            ))
+            .width(iced::Length::Fixed(184.0))
+            .height(iced::Length::Fixed(60.0)),
+        )
+        .padding([10, 18])
+        .style(|_theme: &Theme| container::Style {
+            background: Some(Background::Color(Color::WHITE)),
+            border: Border {
+                radius: 10.0.into(),
+                ..Default::default()
+            },
+            ..Default::default()
+        }),
+        text("ColabTools CAD Studio")
+            .size(crate::ui::style::start_metrics::HEADLINE)
+            .style(start_primary_style),
+    ]
+    .spacing(14)
+    .align_x(iced::alignment::Horizontal::Center);
 
     // Plain outlined button (Open / New / Help / Contribute).
     let outline_btn = |label: String, msg: Message| {
@@ -4909,25 +4931,6 @@ fn start_page_content<'a>(
                     ..Default::default()
                 })
             })
-    };
-
-    // Donate — the prominent call-to-action, using the theme's danger role.
-    let donate_btn = {
-        button(
-            row![
-                crate::ui::icons::themed_danger_text(crate::ui::icons::HEART, 14.0),
-                text(crate::tr!("start", "donate"))
-                    .size(crate::ui::style::start_metrics::ACTION_TEXT),
-            ]
-            .spacing(5)
-            .align_y(iced::Center),
-        )
-        .on_press(Message::RibbonToolClick {
-            tool_id: "DONATE".to_string(),
-            event: crate::modules::ModuleEvent::Command("DONATE".to_string()),
-        })
-        .padding(crate::ui::style::start_metrics::ACTION_PAD)
-        .style(|theme: &Theme, status| start_action_shape(button::danger(theme, status)))
     };
 
     let primary_row = WrapFlow::new(vec![
@@ -4985,117 +4988,20 @@ fn start_page_content<'a>(
             }
         },
         outline_btn(crate::tr!("start", "open-file"), Message::OpenFile).into(),
-        donate_btn.into(),
     ])
     .spacing_x(crate::ui::style::start_metrics::ACTION_GAP)
     .row_h(48.0)
     .report_natural_width(action_width_out.clone());
 
     #[cfg_attr(target_arch = "wasm32", allow(unused_mut))]
-    let mut secondary_items: Vec<Element<'a, Message>> = vec![
-        outline_btn(
-            crate::tr!("start", "send-feedback"),
-            Message::RibbonToolClick {
-                tool_id: "REPORT".to_string(),
-                event: crate::modules::ModuleEvent::Command("REPORT".to_string()),
-            },
-        )
-        .into(),
-        outline_btn(crate::tr!("action", "options"), Message::OptionsOpen).into(),
-    ];
+    let mut secondary_items: Vec<Element<'a, Message>> =
+        vec![outline_btn(crate::tr!("action", "options"), Message::OptionsOpen).into()];
     secondary_items
         .push(outline_btn(crate::tr!("action", "plugins"), Message::PluginManagerOpen).into());
-    // The web build is already in the browser, so only the desktop offers a
-    // link to the web version.
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        // Filled with the active theme's primary colour.
-        secondary_items.push(
-            button(text(crate::t!("OCS Web")).size(crate::ui::style::start_metrics::ACTION_TEXT))
-                .on_press(Message::RibbonToolClick {
-                    tool_id: "WEBVERSION".to_string(),
-                    event: crate::modules::ModuleEvent::Command("WEBVERSION".to_string()),
-                })
-                .padding(crate::ui::style::start_metrics::ACTION_PAD)
-                .style(|theme: &Theme, status| start_action_shape(button::primary(theme, status)))
-                .into(),
-        );
-    }
-    #[cfg(target_arch = "wasm32")]
-    secondary_items.push(
-        button(text(crate::t!("OCS Desktop")).size(crate::ui::style::start_metrics::ACTION_TEXT))
-            .on_press(Message::OpenUrl(
-                "https://github.com/HakanSeven12/OpenCADStudio/releases/latest".to_string(),
-            ))
-            .padding(crate::ui::style::start_metrics::ACTION_PAD)
-            .style(|theme: &Theme, status| start_action_shape(button::primary(theme, status)))
-            .into(),
-    );
     let secondary_row = WrapFlow::new(secondary_items)
         .spacing_x(crate::ui::style::start_metrics::ACTION_GAP)
         .row_h(44.0)
         .report_natural_width(action_width_out.clone());
-
-    let reddit_btn = button(
-        row![
-            iced::widget::svg(iced::widget::svg::Handle::from_memory(include_bytes!(
-                "../../../assets/icons/reddit.svg"
-            )))
-            .width(crate::ui::style::start_metrics::ACTION_ICON)
-            .height(crate::ui::style::start_metrics::ACTION_ICON),
-            text("r/OpenCADStudio").size(crate::ui::style::start_metrics::ACTION_TEXT),
-        ]
-        .spacing(7)
-        .align_y(iced::Center),
-    )
-    .on_press(Message::OpenUrl(
-        "https://www.reddit.com/r/OpenCADStudio/".to_string(),
-    ))
-    .padding(crate::ui::style::start_metrics::ACTION_PAD)
-    .style(|theme: &Theme, status| {
-        let pair = match status {
-            button::Status::Hovered => iced::theme::palette::Pair::new(
-                crate::ui::style::chrome::hover(theme),
-                crate::ui::style::chrome::strong(theme),
-            ),
-            _ => iced::theme::palette::Pair::new(
-                crate::ui::style::chrome::panel(theme),
-                crate::ui::style::chrome::text(theme),
-            ),
-        };
-        start_action_shape(button::Style {
-            background: Some(Background::Color(pair.color)),
-            text_color: pair.text,
-            border: Border {
-                color: Color::from_rgb8(255, 69, 0),
-                width: crate::ui::style::kit_metrics::line(),
-                ..Default::default()
-            },
-            ..Default::default()
-        })
-    });
-
-    let sponsors = column![
-        text(crate::tr!("start", "sponsors")).size(crate::ui::style::start_metrics::SECTION_TITLE),
-        mouse_area(
-            container(
-                iced::widget::svg(iced::widget::svg::Handle::from_memory(include_bytes!(
-                    "../../../assets/sponsors/openaec-logo-dark-on-light.svg"
-                )))
-                .width(Fill)
-                .height(iced::Length::Fixed(
-                    crate::ui::style::start_metrics::SPONSOR_H
-                ))
-                .content_fit(iced::ContentFit::Contain),
-            )
-            .width(Fill.max(300.0)),
-        )
-        .interaction(iced::mouse::Interaction::Pointer)
-        .on_press(Message::OpenUrl("https://open-aec.com/".to_string())),
-    ]
-    .spacing(crate::ui::style::start_metrics::GAP_L)
-    .align_x(iced::alignment::Horizontal::Center)
-    .width(Fill);
 
     let content = column![
         Space::new().height(iced::Length::Fixed(28.0)),
@@ -5104,10 +5010,6 @@ fn start_page_content<'a>(
         container(primary_row).center_x(Fill),
         Space::new().height(iced::Length::Fixed(crate::ui::style::start_metrics::GAP_L)),
         container(secondary_row).center_x(Fill),
-        Space::new().height(iced::Length::Fixed(crate::ui::style::start_metrics::GAP_L)),
-        container(reddit_btn).center_x(Fill),
-        Space::new().height(iced::Length::Fixed(20.0)),
-        sponsors,
         Space::new().height(iced::Length::Fixed(52.0)),
     ]
     .spacing(0)
@@ -5132,7 +5034,10 @@ fn start_page_content<'a>(
     let welcome_wide_min = measured_action_w.max(360.0);
     let avail = (avail_w - 16.0).max(0.0); // minus the page's l/r padding
     let panel_widths = [panel_w; 4];
-    let mut panel_visible = [true, true, true, true];
+    // ColabTools build: only Recent Documents beside the welcome column; the
+    // upstream tutorial videos, GitHub discussions and Patreon supporters
+    // panels are not shown.
+    let mut panel_visible = [true, false, false, false];
     let required_width = |visible: &[bool; 4]| {
         let visible_panels = visible.iter().filter(|&&shown| shown).count();
         welcome_wide_min
@@ -5568,18 +5473,7 @@ fn start_page_content<'a>(
                     super::StartSection::Recent,
                 )
                 .into(),
-                tab_btn(crate::tr!("start", "videos"), super::StartSection::Videos).into(),
                 tab_btn(crate::tr!("start", "welcome"), super::StartSection::Welcome).into(),
-                tab_btn(
-                    crate::tr!("start", "discussions"),
-                    super::StartSection::Discussions,
-                )
-                .into(),
-                tab_btn(
-                    crate::tr!("start", "supporters"),
-                    super::StartSection::Supporters,
-                )
-                .into(),
             ])
             .spacing(crate::ui::style::start_metrics::GAP)
             .align_y(iced::Center)
@@ -5591,22 +5485,10 @@ fn start_page_content<'a>(
                     .height(Fill)
                     .center_x(Fill)
                     .into(),
-                super::StartSection::Videos => container(videos_panel)
-                    .width(Fill)
-                    .height(Fill)
-                    .center_x(Fill)
-                    .into(),
-                super::StartSection::Welcome => welcome.into(),
-                super::StartSection::Discussions => container(discussions_panel)
-                    .width(Fill)
-                    .height(Fill)
-                    .center_x(Fill)
-                    .into(),
-                super::StartSection::Supporters => container(supporters)
-                    .width(Fill)
-                    .height(Fill)
-                    .center_x(Fill)
-                    .into(),
+                super::StartSection::Welcome
+                | super::StartSection::Videos
+                | super::StartSection::Discussions
+                | super::StartSection::Supporters => welcome.into(),
             };
             column![
                 container(tab_bar).center_x(Fill),

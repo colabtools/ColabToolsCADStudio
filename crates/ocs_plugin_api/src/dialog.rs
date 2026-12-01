@@ -1,4 +1,4 @@
-//! Declarative dialog specification and response types for Open CAD Studio plugins.
+//! Declarative dialog specification and response types for ColabTools CAD Studio plugins.
 //!
 //! Plugins define dialogs using serializable data structures: rows of controls
 //! such as text inputs, numeric inputs, checkboxes, dropdown choices, color pickers,

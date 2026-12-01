@@ -586,22 +586,11 @@ impl<M> Widget<M, Theme, Renderer> for SemanticIcon<'_> {
 /// The application logo, as the window icon and the About dialog show it.
 const LOGO: &[u8] = include_bytes!("../../assets/logo.svg");
 
-/// The logo's letters alone: its four letter shapes, without the
-/// background, the crosshair and the corner stripes.
+/// The compact mark for the ribbon's small logo button (a 30x12 box): the
+/// logo's three blocks side by side, without the background and the links,
+/// in the same colours so it is recoloured like the full logo.
 fn logo_letters() -> &'static [u8] {
-    static LETTERS: std::sync::OnceLock<Vec<u8>> = std::sync::OnceLock::new();
-    LETTERS.get_or_init(|| {
-        let source = std::str::from_utf8(LOGO).expect("logo.svg is UTF-8");
-        let paths: String = source
-            .split("<path")
-            .skip(1)
-            .map(|rest| format!("<path{}/>", &rest[..rest.find("/>").unwrap_or(rest.len())]))
-            .collect();
-        format!(
-            r#"<svg width="724" height="292" viewBox="110 192 724 292" fill="none" xmlns="http://www.w3.org/2000/svg">{paths}</svg>"#
-        )
-        .into_bytes()
-    })
+    br##"<svg width="360" height="144" viewBox="0 -22 360 144" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18 0H82C92 0 100 8 100 18V82C100 92 92 100 82 100H18C8 100 0 92 0 82V18C0 8 8 0 18 0Z" fill="#F7F7F8"/><path d="M148 0H212C222 0 230 8 230 18V82C230 92 222 100 212 100H148C138 100 130 92 130 82V18C130 8 138 0 148 0Z" fill="#F6A821"/><path d="M278 0H342C352 0 360 8 360 18V82C360 92 352 100 342 100H278C268 100 260 92 260 82V18C260 8 268 0 278 0Z" fill="#F7F7F8"/></svg>"##
 }
 
 /// The logo in the theme's colours: blue to the accent, white to the text
@@ -1553,7 +1542,7 @@ mod tests {
             assert!(!svg.contains(original), "{original} is left");
         }
         let letters = std::str::from_utf8(super::logo_letters()).unwrap();
-        assert_eq!(letters.matches("<path").count(), 4);
+        assert_eq!(letters.matches("<path").count(), 3);
         assert!(!letters.contains("<rect"));
     }
 

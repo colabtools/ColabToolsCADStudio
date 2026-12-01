@@ -267,7 +267,7 @@ pub(super) fn read_error(bytes: &[u8], detail: &str) -> String {
         let drawings = drawing_values(&value)?;
         if drawings.is_empty() {
             return Some(
-                "This file does not contain an IFCCAD drawing that Open CAD Studio can open. OCS currently supports IFCX files containing CAD drawing data in the experimental IFCCAD profile. Opening BIM models or generating drawings from BIM geometry is not yet supported. To try this feature, save a supported drawing as IFCCAD (.ifccad) and reopen it with the same OCS version."
+                "This file does not contain an IFCCAD drawing that ColabTools CAD Studio can open. OCS currently supports IFCX files containing CAD drawing data in the experimental IFCCAD profile. Opening BIM models or generating drawings from BIM geometry is not yet supported. To try this feature, save a supported drawing as IFCCAD (.ifccad) and reopen it with the same OCS version."
                     .to_string(),
             );
         }
