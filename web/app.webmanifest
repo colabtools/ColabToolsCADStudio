@@ -1,7 +1,7 @@
 {
-  "name": "Open CAD Studio",
-  "short_name": "OCS",
-  "description": "A free CAD editor for DWG and DXF drawings.",
+  "name": "ColabTools CAD Studio",
+  "short_name": "ColabTools CAD",
+  "description": "ColabTools CAD Studio: view and edit DWG and DXF drawings.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

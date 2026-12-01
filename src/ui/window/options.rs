@@ -461,6 +461,28 @@ pub fn view_window<'a>(
         ]
         .spacing(8)
         .align_y(iced::Center),
+        Space::new().height(22),
+        text("About").size(15),
+        Space::new().height(10),
+        row![
+            // GPL-3.0 §5(a): say this is a modified version of upstream.
+            text(
+                "ColabTools CAD Studio is based on Open CAD Studio \
+                 (github.com/HakanSeven12/OpenCADStudio), modified by ColabTools. \
+                 Licensed under GPL-3.0."
+            )
+            .size(12)
+            .width(Fill),
+            button(text("About…").size(11))
+                .on_press(Message::RibbonToolClick {
+                    tool_id: "ABOUT".to_string(),
+                    event: crate::modules::ModuleEvent::Command("ABOUT".to_string()),
+                })
+                .padding([4, 10])
+                .style(button::secondary),
+        ]
+        .spacing(10)
+        .align_y(iced::Center),
     ]
     .spacing(0)
     .width(sizing.width);
@@ -516,7 +538,7 @@ pub fn view_window<'a>(
             iced::widget::checkbox(file_assoc_enabled)
                 .on_toggle(Message::FileAssocChanged)
                 .size(15),
-            text(crate::t!("Open .dwg and .dxf files with Open CAD Studio")).size(12),
+            text(crate::t!("Open .dwg and .dxf files with ColabTools CAD Studio")).size(12),
         ]
         .spacing(8)
         .align_y(iced::Center),

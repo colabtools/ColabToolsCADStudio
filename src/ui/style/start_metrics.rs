@@ -2,7 +2,7 @@
 //! palettes, so it keeps a scale of its own; its small text comes from
 //! [`super::text`].
 
-/// The "Open CAD Studio" headline, a section title, an action's caption.
+/// The "ColabTools CAD Studio" headline, a section title, an action's caption.
 pub const HEADLINE: f32 = 40.0;
 pub const SECTION_TITLE: f32 = 15.0;
 pub const ACTION_TEXT: f32 = 14.0;

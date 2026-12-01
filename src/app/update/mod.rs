@@ -14179,7 +14179,7 @@ impl OpenCADStudio {
                 #[cfg(not(target_arch = "wasm32"))]
                 if let Some(error) = &self.plugin_registry_error {
                     return iced::clipboard::write(format!(
-                        "Open CAD Studio v{}\nOS: {}\nArchitecture: {}\nRegistry: {}\nError: {}",
+                        "ColabTools CAD Studio v{}\nOS: {}\nArchitecture: {}\nRegistry: {}\nError: {}",
                         env!("OCS_FULL_VERSION"),
                         std::env::consts::OS,
                         std::env::consts::ARCH,

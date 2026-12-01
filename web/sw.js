@@ -1,4 +1,4 @@
-// Open CAD Studio web app service worker: offline app-shell caching.
+// ColabTools CAD Studio web app service worker: offline app-shell caching.
 //
 // Trunk copies this file to dist/app/sw.js (copy-file link in web-app.html),
 // so it is served at /app/sw.js and its scope is /app/ — the whole app. The
@@ -100,7 +100,7 @@ self.addEventListener("fetch", (event) => {
         } catch {
           const cached = await cache.match(SHELL_URL);
           if (cached) return cached;
-          return new Response("Open CAD Studio is offline.", {
+          return new Response("ColabTools CAD Studio is offline.", {
             status: 503,
             headers: {"Content-Type": "text/plain; charset=utf-8"},
           });
@@ -131,7 +131,7 @@ self.addEventListener("fetch", (event) => {
       }
       const fresh = await network;
       if (fresh) return fresh;
-      return new Response("Open CAD Studio is offline.", {
+      return new Response("ColabTools CAD Studio is offline.", {
         status: 503,
         headers: {"Content-Type": "text/plain; charset=utf-8"},
       });

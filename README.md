@@ -24,10 +24,18 @@
 </p>
 
 <p align="center">
-  <img src="assets/logo.svg" width="112" alt="Open CAD Studio logo">
+  <img src="assets/logo.svg" width="112" alt="ColabTools CAD Studio logo">
 </p>
 
-<h1 align="center">Open CAD Studio</h1>
+<h1 align="center">ColabTools CAD Studio</h1>
+
+> **ColabTools CAD Studio** is ColabTools' build of [Open CAD Studio](https://github.com/HakanSeven12/OpenCADStudio)
+> by Hakan Seven and contributors, modified by ColabTools and distributed under the
+> [GNU GPL v3.0](LICENSE). It is the CAD view in the ColabTools construction portal.
+> ColabTools changes: product name and logo, no donation/sponsor/community links on the
+> start screen, a view-only embed mode for the portal, and engine fixes listed in the
+> pull requests of this repository. The original copyright notices, `LICENSE` and
+> [`THIRD_PARTY.md`](THIRD_PARTY.md) are unchanged. The rest of this README is upstream's.
 
 <p align="center">
   Open-source 2D drafting and 3D modeling for desktop and web, built with Rust.

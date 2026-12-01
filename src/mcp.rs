@@ -2670,7 +2670,7 @@ fn response(id: Value, result: Value) -> Value {
 fn server_info() -> Value {
     json!({
         "name":"OpenCADStudio",
-        "title":"Open CAD Studio",
+        "title":"ColabTools CAD Studio",
         "version":env!("OCS_APP_VERSION"),
     })
 }

@@ -40,7 +40,7 @@ fn connect() -> Result<UnixStream, String> {
             return Ok(stream);
         }
     }
-    Err("spacenavd is not running. Install and start spacenavd; Open CAD Studio connects automatically.".into())
+    Err("spacenavd is not running. Install and start spacenavd; ColabTools CAD Studio connects automatically.".into())
 }
 
 /// Apply one daemon event to the bridge.

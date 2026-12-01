@@ -1,4 +1,4 @@
-// Open CAD Studio plugin runtime. Plugins are out-of-process cdylibs loaded
+// ColabTools CAD Studio plugin runtime. Plugins are out-of-process cdylibs loaded
 // from the application bundle or user plugins folder (see `external`).
 // See `docs/plugin-architecture.md`. The wasm build has no plugin surface:
 // the modules that touch processes are gated out and `v4_support` is
