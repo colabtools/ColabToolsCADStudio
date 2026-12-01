@@ -122,7 +122,7 @@ impl Ribbon {
 }
 
 /// The application menu's commands: icon, label, shortcut and command.
-pub(super) fn commands() -> [(&'static [u8], String, &'static str, &'static str); 7] {
+pub(super) fn commands() -> [(&'static [u8], String, &'static str, &'static str); 8] {
     [
         (
             icons::DOC_NEW,
@@ -166,6 +166,8 @@ pub(super) fn commands() -> [(&'static [u8], String, &'static str, &'static str)
             "",
             "OPTIONS",
         ),
+        // GPL-3.0 §5(d): a menu item that shows the legal notices.
+        (icons::INFO, "About".to_string(), "", "ABOUT"),
     ]
 }
 
@@ -182,6 +184,7 @@ mod tests {
             "EXPORTPDF",
             "PLOT",
             "OPTIONS",
+            "ABOUT",
         ] {
             assert!(known.contains(&command), "{command} is not registered");
         }

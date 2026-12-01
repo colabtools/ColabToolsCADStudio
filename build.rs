@@ -17,15 +17,25 @@ fn main() {
     };
     println!("cargo:rustc-env=OCS_APP_VERSION={app_version}");
     watch_git_inputs();
-    let revision =
-        git_output(&["rev-parse", "--short=12", "HEAD"]).unwrap_or_else(|| "unknown".to_string());
+    // OCS_SOURCE_REV names the commit when the source is built from a copy
+    // without .git (the portal's web build): the About box links to the
+    // source of that commit (GPL-3.0 §6).
+    println!("cargo:rerun-if-env-changed=OCS_SOURCE_REV");
+    let source_rev = std::env::var("OCS_SOURCE_REV")
+        .ok()
+        .map(|rev| rev.trim().chars().take(12).collect::<String>())
+        .filter(|rev| !rev.is_empty());
+    let revision = source_rev.clone().unwrap_or_else(|| {
+        git_output(&["rev-parse", "--short=12", "HEAD"]).unwrap_or_else(|| "unknown".to_string())
+    });
     // diff-index exits 1 for differences and 128 when there is no repository,
     // so only a real difference marks the build dirty.
-    let dirty = std::process::Command::new("git")
-        .args(["diff-index", "--quiet", "HEAD", "--"])
-        .status()
-        .ok()
-        .is_some_and(|status| status.code() == Some(1));
+    let dirty = source_rev.is_none()
+        && std::process::Command::new("git")
+            .args(["diff-index", "--quiet", "HEAD", "--"])
+            .status()
+            .ok()
+            .is_some_and(|status| status.code() == Some(1));
     let commit = revision.clone();
     let revision = if dirty {
         format!("{revision}-dirty")

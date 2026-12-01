@@ -9,6 +9,7 @@ pub mod hover_zone;
 pub mod icons;
 pub mod ime_zone;
 pub mod kit;
+pub mod legal;
 pub mod live_result;
 pub mod menu_bar;
 pub mod modal;
