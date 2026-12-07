@@ -151,7 +151,10 @@ fn fs_main(in: VertexOutput) -> @location(0) vec4<f32> {
             && (any(uv < vec2<f32>(0.0)) || any(uv > vec2<f32>(1.0))) {
             color = u.viewport_background.rgb;
         } else {
-            color = textureSample(background_texture, background_sampler, uv).rgb;
+            // Level 0 explicitly: this branch depends on the pixel, and WebGPU
+            // (Chrome's Tint) refuses implicit-level sampling there. The texture
+            // has one level, so the colour is the same.
+            color = textureSampleLevel(background_texture, background_sampler, uv, 0.0).rgb;
         }
     } else if mode == 5u {
         color = textureSample(background_texture, background_sampler,

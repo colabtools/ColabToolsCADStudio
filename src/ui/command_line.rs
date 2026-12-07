@@ -1387,17 +1387,27 @@ impl CommandLine {
             t!("Copy MCP client setup"),
             crate::ui::kit::TipPosition::Top,
         );
-        let mcp_btn = container(
-            row![mcp_btn, mcp_copy_btn]
-                .spacing(BUTTON_GAP)
-                .align_y(iced::Center),
-        )
-        .padding(Padding {
-            top: 0.0,
-            right: 6.0,
-            bottom: 0.0,
-            left: 0.0,
-        });
+        // The web build has no MCP server for an outside client to reach: its
+        // automation channel is the host page's own (the portal opens the
+        // file, picks the layout and fits through it), and the copied setup
+        // names the desktop program. So the web hides the switch and the
+        // copy button; turning the channel off there only broke the host.
+        let mcp_btn: Element<'a, Message> = if cfg!(target_arch = "wasm32") {
+            Space::new().width(0.0).into()
+        } else {
+            container(
+                row![mcp_btn, mcp_copy_btn]
+                    .spacing(BUTTON_GAP)
+                    .align_y(iced::Center),
+            )
+            .padding(Padding {
+                top: 0.0,
+                right: 6.0,
+                bottom: 0.0,
+                left: 0.0,
+            })
+            .into()
+        };
         let graph_btn = button(crate::ui::icons::themed(
             crate::ui::icons::NODE_GRAPH,
             km::BAR_ICON,

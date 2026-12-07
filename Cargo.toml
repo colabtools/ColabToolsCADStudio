@@ -142,28 +142,32 @@ block2 = "0.5"
 objc2-foundation = { version = "0.2", features = ["NSArray", "NSURL", "NSString", "NSObject", "NSNotification", "NSThread", "NSEnumerator"] }
 
 [patch.crates-io]
-iced_core = { git = "https://github.com/HakanSeven12/iced.git", rev = "e4b2fc1aa4d8b4fa882aec36c404b99ddd439343" }
-iced_widget = { git = "https://github.com/HakanSeven12/iced.git", rev = "e4b2fc1aa4d8b4fa882aec36c404b99ddd439343" }
+iced_core = { git = "https://github.com/colabtools/ColabToolsCADStudio.git", rev = "19006d8ec10488e6b1ce662cc550f749ab57630e" }
+iced_widget = { git = "https://github.com/colabtools/ColabToolsCADStudio.git", rev = "19006d8ec10488e6b1ce662cc550f749ab57630e" }
 
-# The pinned iced revision plus upstream 478c363df: a mesh clipped out of its
+# The pinned iced revision (HakanSeven12/iced e4b2fc1a, kept on branch
+# iced/webgpu-limits of this repository) plus our change: on the web a WebGPU
+# adapter is asked for WebGPU limits (storage buffers), not WebGL2's, so the
+# storage-buffer wire and hatch renderers run instead of the packed ones.
+# Upstream 478c363df (already in e4b2fc1a): a mesh clipped out of its
 # layer did not advance the index offset, so every later mesh in that layer
 # was drawn with the wrong indices (stale glyph outlines left across the top
 # of the window by rotated canvas text, #3063). Drop when iced is bumped past it.
 [patch."https://github.com/iced-rs/iced.git"]
-iced = { git = "https://github.com/HakanSeven12/iced.git", rev = "e4b2fc1aa4d8b4fa882aec36c404b99ddd439343" }
-iced_core = { git = "https://github.com/HakanSeven12/iced.git", rev = "e4b2fc1aa4d8b4fa882aec36c404b99ddd439343" }
-iced_debug = { git = "https://github.com/HakanSeven12/iced.git", rev = "e4b2fc1aa4d8b4fa882aec36c404b99ddd439343" }
-iced_futures = { git = "https://github.com/HakanSeven12/iced.git", rev = "e4b2fc1aa4d8b4fa882aec36c404b99ddd439343" }
-iced_graphics = { git = "https://github.com/HakanSeven12/iced.git", rev = "e4b2fc1aa4d8b4fa882aec36c404b99ddd439343" }
-iced_program = { git = "https://github.com/HakanSeven12/iced.git", rev = "e4b2fc1aa4d8b4fa882aec36c404b99ddd439343" }
-iced_renderer = { git = "https://github.com/HakanSeven12/iced.git", rev = "e4b2fc1aa4d8b4fa882aec36c404b99ddd439343" }
-iced_runtime = { git = "https://github.com/HakanSeven12/iced.git", rev = "e4b2fc1aa4d8b4fa882aec36c404b99ddd439343" }
-iced_selector = { git = "https://github.com/HakanSeven12/iced.git", rev = "e4b2fc1aa4d8b4fa882aec36c404b99ddd439343" }
-iced_test = { git = "https://github.com/HakanSeven12/iced.git", rev = "e4b2fc1aa4d8b4fa882aec36c404b99ddd439343" }
-iced_tiny_skia = { git = "https://github.com/HakanSeven12/iced.git", rev = "e4b2fc1aa4d8b4fa882aec36c404b99ddd439343" }
-iced_wgpu = { git = "https://github.com/HakanSeven12/iced.git", rev = "e4b2fc1aa4d8b4fa882aec36c404b99ddd439343" }
-iced_widget = { git = "https://github.com/HakanSeven12/iced.git", rev = "e4b2fc1aa4d8b4fa882aec36c404b99ddd439343" }
-iced_winit = { git = "https://github.com/HakanSeven12/iced.git", rev = "e4b2fc1aa4d8b4fa882aec36c404b99ddd439343" }
+iced = { git = "https://github.com/colabtools/ColabToolsCADStudio.git", rev = "19006d8ec10488e6b1ce662cc550f749ab57630e" }
+iced_core = { git = "https://github.com/colabtools/ColabToolsCADStudio.git", rev = "19006d8ec10488e6b1ce662cc550f749ab57630e" }
+iced_debug = { git = "https://github.com/colabtools/ColabToolsCADStudio.git", rev = "19006d8ec10488e6b1ce662cc550f749ab57630e" }
+iced_futures = { git = "https://github.com/colabtools/ColabToolsCADStudio.git", rev = "19006d8ec10488e6b1ce662cc550f749ab57630e" }
+iced_graphics = { git = "https://github.com/colabtools/ColabToolsCADStudio.git", rev = "19006d8ec10488e6b1ce662cc550f749ab57630e" }
+iced_program = { git = "https://github.com/colabtools/ColabToolsCADStudio.git", rev = "19006d8ec10488e6b1ce662cc550f749ab57630e" }
+iced_renderer = { git = "https://github.com/colabtools/ColabToolsCADStudio.git", rev = "19006d8ec10488e6b1ce662cc550f749ab57630e" }
+iced_runtime = { git = "https://github.com/colabtools/ColabToolsCADStudio.git", rev = "19006d8ec10488e6b1ce662cc550f749ab57630e" }
+iced_selector = { git = "https://github.com/colabtools/ColabToolsCADStudio.git", rev = "19006d8ec10488e6b1ce662cc550f749ab57630e" }
+iced_test = { git = "https://github.com/colabtools/ColabToolsCADStudio.git", rev = "19006d8ec10488e6b1ce662cc550f749ab57630e" }
+iced_tiny_skia = { git = "https://github.com/colabtools/ColabToolsCADStudio.git", rev = "19006d8ec10488e6b1ce662cc550f749ab57630e" }
+iced_wgpu = { git = "https://github.com/colabtools/ColabToolsCADStudio.git", rev = "19006d8ec10488e6b1ce662cc550f749ab57630e" }
+iced_widget = { git = "https://github.com/colabtools/ColabToolsCADStudio.git", rev = "19006d8ec10488e6b1ce662cc550f749ab57630e" }
+iced_winit = { git = "https://github.com/colabtools/ColabToolsCADStudio.git", rev = "19006d8ec10488e6b1ce662cc550f749ab57630e" }
 
 # ColabTools: the DWG reader at the revision opencaddocument pins (a7d3785)
 # plus our fixes, kept on branch perf/dynamic-definition-lookup of this
@@ -272,6 +276,9 @@ web-sys = { version = "=0.3.85", features = [
     "Location",
 ] }
 iced = { git = "https://github.com/iced-rs/iced.git", rev = "23604ff22ab0aad9e00b9327cb7b8546ed84db39", features = ["webgl", "fira-sans"] }
+# The browser's WebGPU backend. iced builds wgpu with only WebGL; with this the
+# studio uses WebGPU where the browser has it and falls back to WebGL2.
+wgpu = { version = "29", default-features = false, features = ["webgpu"] }
 
 # Skip debug metadata in routine builds to reduce compiler and linker work.
 # Restore the previous level with CARGO_PROFILE_DEV_DEBUG=1 or

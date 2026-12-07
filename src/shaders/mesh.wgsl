@@ -314,7 +314,10 @@ fn shadow_visibility(position: vec3<f32>) -> f32 {
     for (var y = -2; y <= 2; y = y + 1) {
         for (var x = -2; x <= 2; x = x + 1) {
             if abs(x) <= radius && abs(y) <= radius {
-                visibility += textureSampleCompare(
+                // Level 0 explicitly: the early returns above depend on the
+                // pixel, and WebGPU refuses implicit-level sampling after them.
+                // The shadow map has one level, so the result is the same.
+                visibility += textureSampleCompareLevel(
                     shadow_texture,
                     shadow_sampler,
                     uv + vec2<f32>(f32(x), f32(y)) * texel,

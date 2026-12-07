@@ -8046,6 +8046,44 @@ impl Drop for OpenCADStudio {
     }
 }
 
+/// The web build's graphics API: WebGPU with WebGL2 as the fallback, or WebGL2
+/// only when the page address says `gpu=webgl`.
+#[cfg(target_arch = "wasm32")]
+fn web_graphics_backend() -> iced::Backend {
+    let force_webgl = web_sys::window()
+        .and_then(|window| window.location().search().ok())
+        .is_some_and(|search| web_query_forces_webgl(&search));
+    if force_webgl {
+        iced::Backend::Hardware(iced::backend::Api::OpenGL)
+    } else {
+        iced::Backend::Best
+    }
+}
+
+/// `gpu=webgl` (any case) in a page query string.
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+fn web_query_forces_webgl(search: &str) -> bool {
+    search
+        .trim_start_matches('?')
+        .split('&')
+        .filter_map(|pair| pair.split_once('='))
+        .any(|(key, value)| key == "gpu" && value.eq_ignore_ascii_case("webgl"))
+}
+
+#[cfg(test)]
+mod web_graphics_backend_tests {
+    use super::web_query_forces_webgl;
+
+    #[test]
+    fn only_gpu_webgl_forces_webgl() {
+        assert!(web_query_forces_webgl("?embed=1&gpu=webgl"));
+        assert!(web_query_forces_webgl("gpu=WebGL&viewonly=1"));
+        assert!(!web_query_forces_webgl("?embed=1&automation=1&viewonly=1"));
+        assert!(!web_query_forces_webgl("?gpu=webgpu"));
+        assert!(!web_query_forces_webgl(""));
+    }
+}
+
 /// Single-window entry for the web (wasm) build. Uses `iced::application`
 /// instead of `iced::daemon`: the browser canvas is the only window, so the
 /// main-window view is rendered directly and the manager/dialog windows are
@@ -8077,7 +8115,10 @@ pub fn run_web() -> iced::Result {
         concat!("ColabTools CAD Studio ", env!("OCS_APP_VERSION")).to_string()
     })
     .theme(|state: &OpenCADStudio| state.active_theme.clone())
-    .backend(iced::Backend::Hardware(iced::backend::Api::OpenGL))
+    // WebGPU where the browser has it (the storage-buffer wire and hatch
+    // renderers then run), else WebGL2. `?gpu=webgl` in the address keeps the
+    // WebGL2 path, the way every web build drew before.
+    .backend(web_graphics_backend())
     // No MSAA for canvas geometry: WebGL resolves the multisampled target with
     // the last draw's scissor still on, so only that rectangle came through.
     // Pattern previews stayed blank, stale crosshairs and grips lingered over
