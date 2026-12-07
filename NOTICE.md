@@ -42,6 +42,10 @@ ColabTools changed this program from Open CAD Studio. Changes, with dates
 - 2026-12-01: product name and logo changed to ColabTools CAD Studio; no
   donation prompt, sponsor or community links on the start screen; licence
   notices and a link to this build's source in the app (#7 and later).
+- 2026-12-07: the web build draws with WebGPU where the browser has it (WebGL2
+  otherwise, or with `?gpu=webgl`), using a patched iced (branch
+  iced/webgpu-limits); background and mesh shaders compile on WebGPU; the web
+  build hides the MCP switch (#9).
 
 Open CAD Studio is a name of the upstream project; ColabTools CAD Studio is
 not endorsed by the upstream authors.
