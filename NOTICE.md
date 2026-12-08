@@ -48,6 +48,8 @@ ColabTools changed this program from Open CAD Studio. Changes, with dates
   build hides the MCP switch (#9).
 - 2026-12-08: web layout viewports land on whole pixels (the same on WebGL and
   WebGPU); PERF no longer crashes the web build; zoom steps reuse OLE pictures (#10).
+- 2026-12-08: web zoom steps redraw OLE pictures and underlays without dropping
+  the drawing's caches; layouts are found by name without scanning (#11).
 
 Open CAD Studio is a name of the upstream project; ColabTools CAD Studio is
 not endorsed by the upstream authors.
