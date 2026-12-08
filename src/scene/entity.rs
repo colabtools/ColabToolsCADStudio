@@ -1021,7 +1021,9 @@ impl Scene {
             .iter()
             .map(|handle| (*handle, crate::scene::ChangeKind::Modified))
             .collect();
-        self.bump_entities(&changes);
+        crate::scene::model::image_model::ImageModel::with_ole_pictures_reused(|| {
+            self.bump_entities(&changes)
+        });
     }
 
     pub(crate) fn reseed_derived_caches(&mut self, handle: Handle) {
