@@ -639,6 +639,19 @@ impl ImageModel {
     /// picture's raster, the part inside `view` is drawn again at screen
     /// resolution. The flag tells whether it was. Stored pixels show as they
     /// are.
+    /// Runs `f` while the OLE pictures are drawn again for a new view scale
+    /// only (the frames themselves unchanged): each frame's parsed picture is
+    /// then reused instead of re-encoding its compound file and parsing it
+    /// again (DR-101A's title-block picture cost about 30 ms of every zoom
+    /// step in the browser). Any other draw parses afresh and refreshes the
+    /// kept copy, so an edited frame never shows a stale picture.
+    pub(crate) fn with_ole_pictures_reused<R>(f: impl FnOnce() -> R) -> R {
+        OLE_REUSE.with(|reuse| reuse.set(true));
+        let out = f();
+        OLE_REUSE.with(|reuse| reuse.set(false));
+        out
+    }
+
     pub fn from_ole2frame_in_view(
         ole: &document::entities::Ole2Frame,
         world_per_pixel: Option<f64>,
@@ -647,7 +660,7 @@ impl ImageModel {
         if crate::entities::ole2frame::hidden(ole) {
             return None;
         }
-        let picture = super::ole_pres::picture(&ole.encoded_payload())?;
+        let picture = ole_picture_for(ole)?;
         // Frame rectangle in WCS. `upper_left`/`lower_right` name the diagonal;
         // normalise to left/right/top/bottom so the bitmap sits upright.
         let rect = [
@@ -2463,4 +2476,26 @@ mod tests {
         assert_eq!((model.width, model.height), (30, 20));
         assert!(!sharp);
     }
+}
+
+
+thread_local! {
+    static OLE_REUSE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static OLE_PICTURES: std::cell::RefCell<std::collections::HashMap<document::Handle, std::rc::Rc<super::ole_pres::Picture>>> =
+        std::cell::RefCell::new(std::collections::HashMap::new());
+}
+
+/// The frame's parsed picture: the kept copy while a scale-only redraw runs
+/// ([`ImageModel::with_ole_pictures_reused`]), else parsed from its payload
+/// and kept.
+fn ole_picture_for(ole: &document::entities::Ole2Frame) -> Option<std::rc::Rc<super::ole_pres::Picture>> {
+    let handle = ole.common.handle;
+    if OLE_REUSE.with(|reuse| reuse.get()) {
+        if let Some(kept) = OLE_PICTURES.with(|kept| kept.borrow().get(&handle).cloned()) {
+            return Some(kept);
+        }
+    }
+    let picture = std::rc::Rc::new(super::ole_pres::picture(&ole.encoded_payload())?);
+    OLE_PICTURES.with(|kept| kept.borrow_mut().insert(handle, picture.clone()));
+    Some(picture)
 }

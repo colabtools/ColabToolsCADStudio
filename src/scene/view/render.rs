@@ -1961,7 +1961,29 @@ impl PhysicalViewport {
     }
 }
 
+/// The web build places viewports on whole pixels. WebGL takes only integer
+/// viewports (wgpu's GLES backend truncates the fractional origin and size),
+/// while WebGPU keeps the fraction, so a layout viewport that starts part-way
+/// into a pixel drew its content up to a pixel apart on the two. Rounding the
+/// edges here gives both the same picture, within half a pixel of the exact
+/// place. Desktop keeps the fractional placement.
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+fn snap_viewport_rect(rect: Rectangle) -> Rectangle {
+    let x = rect.x.round();
+    let y = rect.y.round();
+    let right = (rect.x + rect.width).round();
+    let bottom = (rect.y + rect.height).round();
+    Rectangle {
+        x,
+        y,
+        width: (right - x).max(1.0),
+        height: (bottom - y).max(1.0),
+    }
+}
+
 fn physical_viewport(rect: Rectangle, window: Size<u32>) -> PhysicalViewport {
+    #[cfg(target_arch = "wasm32")]
+    let rect = snap_viewport_rect(rect);
     let x = rect.x.floor();
     let y = rect.y.floor();
     let right = (rect.x + rect.width).ceil();
@@ -1988,6 +2010,23 @@ fn physical_viewport(rect: Rectangle, window: Size<u32>) -> PhysicalViewport {
         },
         uv_offset: [(left - x) / width, (top - y) / height],
         uv_scale: [visible_w / width, visible_h / height],
+    }
+}
+
+#[cfg(test)]
+mod snap_viewport_rect_tests {
+    use super::*;
+
+    #[test]
+    fn web_viewports_land_on_whole_pixels() {
+        let r = snap_viewport_rect(Rectangle { x: 10.7, y: 20.2, width: 300.6, height: 199.5 });
+        assert_eq!((r.x, r.y, r.width, r.height), (11.0, 20.0, 300.0, 200.0));
+        let placed = physical_viewport(r, Size::new(1440, 900));
+        assert_eq!((placed.raster.x, placed.raster.y), (0.0, 0.0));
+        assert_eq!((placed.raster.width, placed.raster.height), (300.0, 200.0));
+        assert!(placed.surface_matches_raster());
+        let tiny = snap_viewport_rect(Rectangle { x: 5.4, y: 5.4, width: 0.2, height: 0.2 });
+        assert_eq!((tiny.width, tiny.height), (1.0, 1.0));
     }
 }
 
