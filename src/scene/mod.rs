@@ -3174,6 +3174,9 @@ pub struct Scene {
     /// the handle from 18 call sites, several per frame, and the DWG lookup
     /// walks every object until it finds the "Model" layout.
     model_space_block_cache: std::cell::Cell<Option<(u64, u64, usize, Handle)>>,
+    /// Layout object handles by name (and whether case was ignored), checked
+    /// on every use: see [`Scene::layout_handle_named`].
+    layout_handle_cache: std::cell::RefCell<rustc_hash::FxHashMap<(String, bool), Handle>>,
     /// Reverse map: entity_handle → block_record_handle, built from entity_handles lists.
     /// Keyed by geometry_epoch. Eliminates the O(B) fallback scan in belongs_to_visible_block.
     entity_block_map_cache: RefCell<Option<(u64, HashMap<Handle, Handle>)>>,
@@ -3847,6 +3850,7 @@ impl Scene {
             annotation_affects_wires: std::cell::Cell::new(None),
             model_extents_cache: RefCell::new(None),
             model_space_block_cache: std::cell::Cell::new(None),
+            layout_handle_cache: std::cell::RefCell::new(rustc_hash::FxHashMap::default()),
             entity_block_map_cache: RefCell::new(None),
             block_members_cache: RefCell::new(None),
             leaders_by_annotation_cache: RefCell::new(None),
@@ -3967,7 +3971,7 @@ impl Scene {
                 #[cfg(not(target_arch = "wasm32"))]
                 self.queue_reseed(|e| matches!(e, EntityType::Underlay(_)));
                 #[cfg(target_arch = "wasm32")]
-                self.reseed_underlays();
+                self.redraw_view_scaled_rasters(|e| matches!(e, EntityType::Underlay(_)));
             }
         }
         if let Some(wpp) = self.layout_world_per_pixel() {
@@ -7356,13 +7360,11 @@ impl Scene {
             ObjectType, PaperMargin, PlotPaperUnits, PlotRotation, PlotSettings, PlotType,
             PlotWindow, ScaledType, ShadePlotMode, ShadePlotResolutionLevel,
         };
-        self.document.objects.values().find_map(|o| {
+        let handle = self.layout_handle_named(name, false)?;
+        self.document.objects.get(&handle).and_then(|o| {
             let ObjectType::Layout(l) = o else {
                 return None;
             };
-            if l.name.as_str() != name {
-                return None;
-            }
             let mut ps = PlotSettings::new(l.plot_page_name.clone());
             ps.printer_name = l.plot_printer_name.clone();
             ps.paper_width = l.paper_width;
@@ -7489,13 +7491,9 @@ impl Scene {
         if self.current_layout == "Model" {
             return 1.0;
         }
-        self.document
-            .objects
-            .values()
-            .find_map(|obj| match obj {
-                ObjectType::Layout(l) if l.name == self.current_layout => {
-                    Some(Self::layout_unit_factor(l))
-                }
+        self.layout_handle_named(&self.current_layout, false)
+            .and_then(|handle| match self.document.objects.get(&handle) {
+                Some(ObjectType::Layout(l)) => Some(Self::layout_unit_factor(l)),
                 _ => None,
             })
             .unwrap_or(1.0)
@@ -8467,17 +8465,46 @@ impl Scene {
     }
 
     fn current_layout_object_handle(&self) -> Option<Handle> {
-        self.document
+        self.layout_handle_named(&self.current_layout, true)
+    }
+
+    /// The handle of the layout object called `name` (`ignore_case`: compared
+    /// without case). Finding it scans every object, which on a drawing with
+    /// many objects (DR-101A) took about 20 ms, several times a frame while
+    /// zooming. The handle found is kept and checked on each use: the object
+    /// there must still be a layout of that name, else the scan runs again.
+    pub(crate) fn layout_handle_named(&self, name: &str, ignore_case: bool) -> Option<Handle> {
+        let matches = |layout: &document::objects::Layout| {
+            if ignore_case {
+                layout.name.eq_ignore_ascii_case(name)
+            } else {
+                layout.name == name
+            }
+        };
+        let key = (name.to_owned(), ignore_case);
+        if let Some(handle) = self.layout_handle_cache.borrow().get(&key).copied() {
+            if matches!(self.document.objects.get(&handle), Some(ObjectType::Layout(layout)) if matches(layout)) {
+                return Some(handle);
+            }
+        }
+        let found = self
+            .document
             .objects
             .iter()
             .find_map(|(handle, object)| match object {
-                ObjectType::Layout(layout)
-                    if layout.name.eq_ignore_ascii_case(&self.current_layout) =>
-                {
-                    Some(*handle)
-                }
+                ObjectType::Layout(layout) if matches(layout) => Some(*handle),
                 _ => None,
-            })
+            });
+        let mut cache = self.layout_handle_cache.borrow_mut();
+        match found {
+            Some(handle) => {
+                cache.insert(key, handle);
+            }
+            None => {
+                cache.remove(&key);
+            }
+        }
+        found
     }
 
     pub fn annotation_all_visible(&self) -> bool {

@@ -1008,22 +1008,42 @@ impl Scene {
     /// moved.
     #[cfg(target_arch = "wasm32")]
     pub(crate) fn reseed_ole_frames(&mut self) {
-        let handles: Vec<Handle> = self
+        self.redraw_view_scaled_rasters(|entity| matches!(entity, EntityType::Ole2Frame(_)));
+    }
+
+    /// Draw again, at the view scale they follow, the rasters of the objects
+    /// `matches` picks (OLE pictures and underlays after a zoom step), the
+    /// way the desktop's worker results are taken in (`apply_reseed`): only
+    /// the images change, so there is no geometry bump. A bump here dropped
+    /// every viewport cache (wires, hatches, images) and re-walked the whole
+    /// drawing on every wheel step in the browser, the hitch #3339 removed on
+    /// the desktop. The fresh pixels are spliced into the cached image lists.
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) fn redraw_view_scaled_rasters(&mut self, matches: impl Fn(&EntityType) -> bool) {
+        let inputs: Vec<(Handle, crate::scene::raster_reseed::RasterInput)> = self
             .document
             .entities()
-            .filter(|entity| matches!(entity, EntityType::Ole2Frame(_)))
-            .map(|entity| entity.common().handle)
+            .filter(|entity| matches(entity))
+            .filter_map(|entity| Some((entity.common().handle, self.raster_input_for(entity)?)))
             .collect();
-        // The bump draws each picture again (its loop over the modified
-        // image-bearing objects): drawing it here first too made every
-        // zoom step cost two renders of each picture.
-        let changes: Vec<_> = handles
-            .iter()
-            .map(|handle| (*handle, crate::scene::ChangeKind::Modified))
-            .collect();
-        crate::scene::model::image_model::ImageModel::with_ole_pictures_reused(|| {
-            self.bump_entities(&changes)
+        if inputs.is_empty() {
+            return;
+        }
+        let drawn: Vec<(Handle, Option<ImageModel>)> = ImageModel::with_ole_pictures_reused(|| {
+            inputs
+                .iter()
+                .map(|(handle, input)| (*handle, self.render_raster_input(input)))
+                .collect()
         });
+        let mut handles = Vec::with_capacity(drawn.len());
+        for (handle, model) in drawn {
+            self.images.remove(&handle);
+            if let Some(model) = model {
+                self.images.insert(handle, model);
+            }
+            handles.push(handle);
+        }
+        self.patch_image_caches(self.geometry_epoch, &handles);
     }
 
     pub(crate) fn reseed_derived_caches(&mut self, handle: Handle) {
