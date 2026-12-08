@@ -46,6 +46,8 @@ ColabTools changed this program from Open CAD Studio. Changes, with dates
   otherwise, or with `?gpu=webgl`), using a patched iced (branch
   iced/webgpu-limits); background and mesh shaders compile on WebGPU; the web
   build hides the MCP switch (#9).
+- 2026-12-08: web layout viewports land on whole pixels (the same on WebGL and
+  WebGPU); PERF no longer crashes the web build; zoom steps reuse OLE pictures (#10).
 
 Open CAD Studio is a name of the upstream project; ColabTools CAD Studio is
 not endorsed by the upstream authors.
